@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recode V2 - Vera Molnar</title>
+</head>
+
+<body>
+    <svg width="210mm" height="297mm" viewBox="0 0 210 297"></svg>
+
+    <script type="module">
+        const svg = document.querySelector('svg')
+
+        // shapes
+        const line = (x1, y1, x2, y2, angle) => {
+            //rotations calcs
+            const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2;
+
+            return `<line 
+                x1="${x1}" y1="${y1}"
+                x2="${x2}" y2="${y2}"
+                stroke="black" stroke-width="0.25"
+                transform="rotate(${angle} ${midX} ${midY})"
+            />`
+        }
+
+        // grid
+        const makeGrid = () => {
+             //original dimensions
+            const rows = 57;
+            const cols = 57;
+
+            const cellSize = 3.5; //keeps it more square
+            const padding = cellSize; //prevents line cuts... sort of
+
+            let grid = '';
+
+            for (let j = 0; j < rows; j++) {
+                for (let i = 0; i < cols; i++) {
+                    const x = i * cellSize + padding;
+                    const yStart = j * cellSize + padding;
+                    const length = cellSize * 2; //lets cut between cells
+                    const yEnd = yStart + length;
+                    const angle = (Math.random() - 0.5) * 120; //got closer to original rotations
+
+                    //calc whether to draw or not - skewed probability
+                    const rowFactor = 1 - (j / rows); //scale by row
+                    const probability = 0.5 + rowFactor * 0.7; // 1st val: base chance, last val: density of lines
+                    if (Math.random() < probability) {
+                        grid += line(x, yStart, x, yEnd, angle);
+                    }
+                }
+            }
+            return grid;
+        }
+
+        //print
+        svg.innerHTML += makeGrid();
+    </script>
+</body>
+
+</html>
